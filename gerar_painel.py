@@ -354,13 +354,21 @@ def montar_html(ag, prev, ia, ps, b64):
                + (f' Dias recentes estimados: {", ".join(d.strftime("%d/%m") for d in fb["datas"])}.' if fb.get("datas") else " Nenhum dia estimado em uso no momento.")
                + '</p>')
     tpl=(RAIZ/"template"/"painel.html").read_text(encoding="utf-8")
-    rep={"«FAIXA»":faixa_patrocinadores(ps,b64),"«DATA»":ag["data_br"],
+    rep={"«FAIXA»":faixa_patrocinadores(ps,b64),"«ATUALIZACAO»":texto_atualizacao(ag["ontem"]["data"]),
          "«RISCO_CLASSE»":nivel_classe,"«RISCO_NIVEL»":ia["risco_nivel"],"«RISCO_FRASE»":ia["risco_frase"],
          "«METRICAS»":mh,"«PREVISAO»":ph,"«PRESSAO»":pb,"«MOLH15»":molh15_html,"«PREVENTIVA»":preventiva,"«CULTURAS»":cards,
          "«FONTE_ONTEM»":fonte_ontem,"«AVISO_FALLBACK»":aviso_fallback_html(fb, o["data"]),"«METODO_FALLBACK»":metodo_fb,
          "«CHUVA30»":br(ag["chuva_30d"]),"«DIASCHUVA»":str(ag["dias_chuva_30d"])}
     for k,v in rep.items(): tpl=tpl.replace(k,str(v))
     return tpl
+
+def texto_atualizacao(data_dados, agora_utc=None):
+    """Linha do topo do painel (Edson, 05/12/2026): a data do último dado da estação e a hora
+    REAL desta publicação, no horário de Brasília (UTC-3, o mesmo fuso de hoje_sp no main).
+    Não promete horário da próxima: o cron é 06h, mas o GitHub costuma rodar à tarde."""
+    agora_sp = (agora_utc or datetime.datetime.utcnow()) - datetime.timedelta(hours=3)
+    return (f"Dados de {data_dados.strftime('%d/%m')} · "
+            f"publicado em {agora_sp.strftime('%d/%m')} às {agora_sp.strftime('%Hh%M')}")
 
 # ---------- 7. PUBLICAR ----------
 def publicar(html):
